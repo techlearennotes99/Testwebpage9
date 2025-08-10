@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice Blog</title>
+    <!-- Use Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Main Application Container -->
+    <div id="app" class="container mx-auto p-4 md:p-8">
+
+        <!-- Navigation Bar -->
+        <nav class="flex justify-between items-center bg-white p-4 mb-8 rounded-lg shadow-md">
+            <h1 class="text-2xl font-bold text-gray-900">My Practice Blog</h1>
+            <div>
+                <button id="home-btn" class="bg-indigo-500 text-white px-4 py-2 rounded-full font-semibold hover:bg-indigo-600 transition-colors duration-300 mr-2">Home</button>
+                <button id="new-post-btn" class="bg-green-500 text-white px-4 py-2 rounded-full font-semibold hover:bg-green-600 transition-colors duration-300">New Post</button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div id="content">
+            <!-- Content will be dynamically injected here -->
+        </div>
+
+    </div>
+
+    <script>
+        // Use a simple array to store blog posts for demonstration.
+        // In a real application, you'd use a database.
+        let posts = [
+            {
+                id: 1,
+                title: 'My First Practice Post',
+                author: 'John Doe',
+                date: 'October 26, 2023',
+                content: 'This is the content of my very first practice post. I am excited to learn how to write and manage a blog. This is a great way to start!',
+            },
+            {
+                id: 2,
+                title: 'Exploring New Topics',
+                author: 'Jane Smith',
+                date: 'October 27, 2023',
+                content: 'Today, I am exploring a new topic for my blog. The possibilities are endless, and I am looking forward to sharing my thoughts and ideas with the world.',
+            }
+        ];
+
+        // Get references to the main HTML elements
+        const contentDiv = document.getElementById('content');
+        const homeBtn = document.getElementById('home-btn');
+        const newPostBtn = document.getElementById('new-post-btn');
+
+        // Function to render the list of all blog posts
+        function renderPostList() {
+            // Clear the existing content
+            contentDiv.innerHTML = '';
+            
+            // If there are no posts, show a message
+            if (posts.length === 0) {
+                contentDiv.innerHTML = `
+                    <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                        <p class="text-gray-500 text-lg">No posts yet. Start by creating a new one!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Create a heading for the list
+            const heading = document.createElement('h2');
+            heading.className = 'text-3xl font-bold text-gray-900 mb-6';
+            heading.textContent = 'All Blog Posts';
+            contentDiv.appendChild(heading);
+
+            // Create a container for the posts
+            const postListContainer = document.createElement('div');
+            postListContainer.className = 'space-y-6';
+
+            // Loop through the posts and create an HTML card for each one
+            posts.forEach(post => {
+                const postCard = document.createElement('div');
+                postCard.className = 'bg-white p-6 rounded-lg shadow-md cursor-pointer hover:shadow-lg transition-shadow duration-300';
+                postCard.innerHTML = `
+                    <h3 class="text-xl font-semibold text-indigo-600">${post.title}</h3>
+                    <p class="text-sm text-gray-500 mt-1">By ${post.author} on ${post.date}</p>
+                    <p class="text-gray-700 mt-4">${post.content.substring(0, 150)}...</p>
+                `;
+                // Add a click listener to view the full post
+                postCard.addEventListener('click', () => renderSinglePost(post));
+                postListContainer.appendChild(postCard);
+            });
+
+            contentDiv.appendChild(postListContainer);
+        }
+
+        // Function to render a single, detailed blog post
+        function renderSinglePost(post) {
+            contentDiv.innerHTML = `
+                <div class="bg-white p-8 rounded-lg shadow-md">
+                    <h2 class="text-4xl font-bold text-gray-900">${post.title}</h2>
+                    <p class="text-gray-500 mt-2 text-sm">By ${post.author} on ${post.date}</p>
+                    <div class="prose mt-6 text-gray-800 leading-relaxed">
+                        <p>${post.content}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Function to render the new post form
+        function renderNewPostForm() {
+            contentDiv.innerHTML = `
+                <div class="bg-white p-8 rounded-lg shadow-md">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-6">Create New Post</h2>
+                    <form id="new-post-form">
+                        <div class="mb-4">
+                            <label for="post-title" class="block text-sm font-medium text-gray-700">Title</label>
+                            <input type="text" id="post-title" name="title" required class="mt-1 block w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                        </div>
+                        <div class="mb-4">
+                            <label for="post-author" class="block text-sm font-medium text-gray-700">Author</label>
+                            <input type="text" id="post-author" name="author" required class="mt-1 block w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                        </div>
+                        <div class="mb-6">
+                            <label for="post-content" class="block text-sm font-medium text-gray-700">Content</label>
+                            <textarea id="post-content" name="content" rows="8" required class="mt-1 block w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white font-semibold py-3 px-4 rounded-md hover:bg-green-700 transition-colors duration-300">Publish Post</button>
+                    </form>
+                </div>
+            `;
+            
+            // Add a submit listener to the form
+            document.getElementById('new-post-form').addEventListener('submit', (event) => {
+                event.preventDefault(); // Prevent the default form submission
+
+                // Get form values
+                const title = document.getElementById('post-title').value;
+                const author = document.getElementById('post-author').value;
+                const content = document.getElementById('post-content').value;
+                
+                // Create a new post object
+                const newPost = {
+                    id: posts.length + 1,
+                    title,
+                    author,
+                    content,
+                    date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+                };
+
+                // Add the new post to our array
+                posts.push(newPost);
+                
+                // Show the home page with the new post
+                renderPostList();
+            });
+        }
+
+        // Add event listeners to the navigation buttons
+        homeBtn.addEventListener('click', renderPostList);
+        newPostBtn.addEventListener('click', renderNewPostForm);
+
+        // Render the initial post list when the page loads
+        document.addEventListener('DOMContentLoaded', renderPostList);
+    </script>
+</body>
+</html>
